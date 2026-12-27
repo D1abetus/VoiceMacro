@@ -161,7 +161,7 @@ def test_profiles(win, monkeypatch):
     monkeypatch.setattr(win, "_ask", lambda *a: "Game")
     win._new_profile(); assert win.store.data["profile"] == "Game" and win.words.rowCount() == 0
     monkeypatch.setattr(win, "_ask", lambda *a: "Work"); win._rename_profile()
-    assert set(win.store.data["profiles"]) == {"Default", "Work"} and win.profile.currentText() == "Work"
+    assert set(win.store.data["profiles"]) == {"Default", "Work"} and win.profile.text().strip() == "Work"
     win._delete_profile(); assert win.words.rowCount() == 3
     assert json.loads(win.store.path.read_text("utf-8"))["profile"] == "Default"
 
@@ -311,3 +311,17 @@ def test_number_fields_have_working_arrows(win):
         checked += 1
     assert checked == 7
     win.app.setStyleSheet("")
+
+
+def test_profile_menu(win):
+    items = lambda: [(a.text(), a.isChecked(), a.isEnabled()) for a in win.profile.menu().actions()
+                     if not a.isSeparator()]
+    win._fill_profile_menu()
+    assert items() == [("Default", True, True), ("New profile...", False, True), ("Duplicate...", False, True),
+                       ("Rename...", False, True), ("Delete", False, False)]
+    win.store.data["profiles"]["R&D"] = store.new_profile()
+    win._fill_profile_menu()
+    assert items()[1] == ("R&&D", False, True) and items()[-1] == ("Delete", False, True)
+    win.profile.menu().actions()[1].trigger()
+    assert win.store.data["profile"] == "R&D" and win.profile.text().strip() == "R&&D"
+    assert win.words.rowCount() == 0

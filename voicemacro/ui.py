@@ -40,6 +40,14 @@ QPushButton#listen:hover { background: #2a9757; }
 QPushButton#listen[on="true"] { background: #b23b3b; }
 QPushButton#listen[on="true"]:hover { background: #c74848; }
 QPushButton::menu-indicator { image: none; width: 0; }
+QPushButton#profile { text-align: left; padding: 7px 9px; }
+QPushButton#profile::menu-indicator { image: url(@TRIANGLE@); width: 12px; height: 7px;
+    subcontrol-origin: padding; subcontrol-position: right center; right: 5px; }
+QMenu#profile { background: #1f2229; border: 1px solid #c9ced8; padding: 2px 0; }
+QMenu#profile::item { padding: 3px 14px 3px 13px; }
+QMenu#profile::separator { height: 1px; background: #5c616b; margin: 4px 2px; }
+QMenu#profile::indicator { width: 11px; height: 11px; left: 7px; }
+QMenu#profile::indicator:checked { image: url(@CHECK@); }
 QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox { background: #2b2f38; border: 1px solid #2b2f38;
     padding: 5px 7px; selection-background-color: #2d6cdf; }
 QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: #4b7fdc; }
@@ -87,19 +95,27 @@ def _stylesheet():
     folder = store.LOCAL / "ui"
     folder.mkdir(parents=True, exist_ok=True)
 
-    def draw(name, size, points):
+    def draw(name, size, points, filled=False):
         pix = QPixmap(size)
         pix.fill(Qt.transparent)
         p = QPainter(pix)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(QPen(QColor("white"), 1.8))
-        p.drawPolyline(QPolygonF([QPointF(*q) for q in points]))
+        shape = QPolygonF([QPointF(*q) for q in points])
+        if filled:
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("white"))
+            p.drawPolygon(shape)
+        else:
+            p.drawPolyline(shape)
         p.end()
         path = folder / name
         pix.save(str(path))
         return path.as_posix()
 
-    return (STYLE.replace("@UP@", draw("up.png", QSize(10, 6), [(1, 5), (5, 1), (9, 5)]))
+    return (STYLE.replace("@TRIANGLE@", draw("triangle.png", QSize(12, 7),
+                                            [(0, 0), (12, 0), (6, 7)], True))
+            .replace("@UP@", draw("up.png", QSize(10, 6), [(1, 5), (5, 1), (9, 5)]))
             .replace("@ARROW@", draw("arrow.png", QSize(10, 6), [(1, 1), (5, 5), (9, 1)]))
             .replace("@CHECK@", draw("check.png", QSize(11, 11), [(2, 6), (4.5, 8.5), (9, 3)])))
 
@@ -467,18 +483,14 @@ class MainWindow(QWidget):
         self.listen.setFixedSize(204, 50)
         self.listen.setFocusPolicy(Qt.NoFocus)  # so that a macro's Space can't press it
         self.state, self.detail = label("", "state"), label("", "dim")
-        self.profile = QComboBox()
+        self.profile = QPushButton()
+        self.profile.setObjectName("profile")
         self.profile.setFixedWidth(175)
-        self.profile.activated.connect(lambda: self._switch_profile(self.profile.currentText()))
-        more = QPushButton("⋯")
-        more.setFixedWidth(34)
-        more.setToolTip("Add, copy, rename or delete a profile")
-        menu = QMenu(more)
-        menu.addAction("New profile", self._new_profile)
-        menu.addAction("Copy this profile", lambda: self._new_profile(copy_current=True))
-        menu.addAction("Rename", self._rename_profile)
-        menu.addAction("Delete", self._delete_profile)
-        more.setMenu(menu)
+        menu = QMenu(self.profile)
+        menu.setObjectName("profile")
+        menu.setMinimumWidth(175)
+        menu.aboutToShow.connect(self._fill_profile_menu)
+        self.profile.setMenu(menu)
         self.test = QCheckBox("Test mode: detect, but don't run macros")
         self.test.setChecked(d["test_mode"])
         self.test.toggled.connect(lambda v: self._set("test_mode", v))
@@ -494,7 +506,6 @@ class MainWindow(QWidget):
         prof.setSpacing(4)
         prof.addWidget(label("Profile", "dim"), 0, 0)
         prof.addWidget(self.profile, 1, 0)
-        prof.addWidget(more, 1, 1)
         checks = QVBoxLayout()
         checks.addWidget(self.test)
         checks.addWidget(self.on_top)
@@ -691,10 +702,29 @@ class MainWindow(QWidget):
         subprocess.Popen([str(updater.ROOT / "VoiceMacro.exe")], cwd=str(updater.ROOT))
 
     # ---- profiles and input -------------------------------------------------------------
+    def _show_profile_name(self):
+        name = self.store.data["profile"]
+        fits = self.profile.fontMetrics().elidedText(name, Qt.ElideRight, 135)
+        # Qt ignores the left padding of a button that has a menu, hence the spaces.
+        self.profile.setText("  " + fits.replace("&", "&&"))
+        self.profile.setToolTip(name if fits != name else "")
+
+    def _fill_profile_menu(self):
+        menu, names = self.profile.menu(), list(self.store.data["profiles"])
+        menu.clear()
+        for name in names:
+            action = menu.addAction(name.replace("&", "&&"),
+                                    lambda n=name: self._switch_profile(n))
+            action.setCheckable(True)
+            action.setChecked(name == self.store.data["profile"])
+        menu.addSeparator()
+        menu.addAction("New profile...", self._new_profile)
+        menu.addAction("Duplicate...", lambda: self._new_profile(copy_current=True))
+        menu.addAction("Rename...", self._rename_profile)
+        menu.addAction("Delete", self._delete_profile).setEnabled(len(names) > 1)
+
     def _load_profiles(self):
-        self.profile.clear()
-        self.profile.addItems(list(self.store.data["profiles"]))
-        self.profile.setCurrentText(self.store.data["profile"])
+        self._show_profile_name()
         p = self.store.profile
         self.language.setCurrentText(p["language"])
         self.sentences.blockSignals(True)
@@ -719,7 +749,7 @@ class MainWindow(QWidget):
         return name
 
     def _new_profile(self, copy_current=False):
-        name = self._profile_name("Copy profile" if copy_current else "New profile")
+        name = self._profile_name("Duplicate profile" if copy_current else "New profile")
         if name:
             self.store.data["profiles"][name] = (
                 copy.deepcopy(self.store.profile) if copy_current
@@ -733,7 +763,7 @@ class MainWindow(QWidget):
             self.store.data["profiles"] = {name if k == old else k: v for k, v
                                            in self.store.data["profiles"].items()}
             self._set("profile", name)
-            self.profile.setItemText(self.profile.currentIndex(), name)
+            self._show_profile_name()
 
     def _delete_profile(self):
         name = self.store.data["profile"]
