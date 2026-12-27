@@ -1,0 +1,40 @@
+VOICE MACRO
+
+Käynnistys
+1. Pura zip kokonaan johonkin kansioon, esimerkiksi C:\VoiceMacro. Älä käynnistä zipin sisältä.
+2. Avaa VoiceMacro.exe. Ohjelmaa ei ole allekirjoitettu, joten Windows voi varoittaa siitä.
+   Valitse silloin "Lisätietoja" ja "Suorita joka tapauksessa".
+3. Paina Listen (F7). Ensimmäisellä kerralla ohjelma lataa puhemallin (noin 490 Mt).
+   Sen jälkeen tunnistus toimii ilman nettiä, eikä ääni lähde koneelta.
+
+Käyttö
+- Valitse kieli (Language) ja mikrofoni (Input device).
+- Lisää sana napista "+ Add word". Pilkulla voi antaa muita kelpaavia muotoja: kala, kalaa
+- Valitse sana ja rakenna sille makro napista "+ Add".
+- "Try it" ajaa makron 2 sekunnin päästä, jotta ehdit vaihtaa ikkunaa.
+- Rasti sanan edessä + "Apply this macro to checked words" kopioi valitun sanan makron rastituille.
+- Test mode näyttää osumat, mutta ei aja makroja.
+- F7 pysäyttää myös käynnissä olevan makron ja vapauttaa pohjassa olevat näppäimet.
+
+Jos tunnistus ei osu
+- Accuracy: pienempi arvo reagoi herkemmin, suurempi vaatii tarkemman osuman.
+- Monitor näyttää, mitä kuultiin ja kuinka lähellä se oli. Lisää kuultu muoto pilkulla sanaan.
+- Selvästi toisistaan eroavat ja vähintään kaksitavuiset sanat toimivat parhaiten.
+- Jos ohjelma reagoi puheeseen, jossa sana vain mainitaan, ota pois
+  "Also react when a word is part of a longer sentence".
+
+Jos näppäimet eivät mene peliin
+- Jos peli on käynnistetty järjestelmänvalvojana, käynnistä myös Voice Macro järjestelmänvalvojana.
+- Osa peleistä estää tai kieltää makrot. Tarkista pelin säännöt.
+
+Päivitykset
+Ohjelma tarkistaa käynnistyessään uuden version osoitteesta github.com/D1abetus/VoiceMacro ja lataa
+sen. Uusi versio tulee käyttöön seuraavalla käynnistyksellä tai napista "Restart to update".
+
+Tiedostot
+- Profiilit: %APPDATA%\VoiceMacro\settings.json
+- Puhemalli: %LOCALAPPDATA%\VoiceMacro\model
+Poista ohjelma poistamalla sen kansio ja nämä kaksi VoiceMacro-kansiota.
+
+Vaatimukset: 64-bittinen Windows 10 (1903) tai uudempi, noin 1,1 Gt vapaata muistia ja 1 Gt levytilaa
+(latauksen ajaksi 1,5 Gt).

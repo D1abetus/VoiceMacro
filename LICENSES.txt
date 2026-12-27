@@ -1,0 +1,15 @@
+Third-party components
+
+Speech model   NVIDIA parakeet-tdt-0.6b-v3, ONNX export by the sherpa-onnx project. CC BY 4.0.
+               Downloaded on first use from github.com/k2-fsa/sherpa-onnx.
+Silero VAD     MIT. github.com/snakers4/silero-vad (ONNX export by k2-fsa)
+prompt_fi.wav  Synthesized with the Piper voice fi_FI-harri-medium (dataset licence CC0).
+cacert.pem     Mozilla root certificates from certifi. MPL 2.0.
+Python         PSF License, see python\LICENSE.txt
+Qt / PySide6   LGPL v3. qt.io. The libraries are separate files and can be replaced.
+ONNX Runtime   MIT
+NumPy          BSD 3-Clause
+sounddevice / PortAudio   MIT
+cffi, pycparser, flatbuffers, protobuf, packaging, distlib launcher: MIT, BSD, Apache 2.0 or PSF
+
+Licence texts are in python\Lib\site-packages\*.dist-info.

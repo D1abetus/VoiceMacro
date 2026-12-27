@@ -1,0 +1,20 @@
+{
+  "version": "1.1.0",
+  "runtime": 1,
+  "files": {
+    "LICENSES.txt": "b7ee81422d8006fd93cc012b4cda71fd9797e9ecb7f9fa457816389249552d26",
+    "LUEMINUT.txt": "c3dec5951287b7d0c1b994a61866d5ba748307617d6403729d3a314490dbc583",
+    "voicemacro/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "voicemacro/__main__.py": "122df404c5990053ee6b59180dedc94063f429b972f093825d3ba6b04ec83601",
+    "voicemacro/assets/cacert.pem": "bb92c6ac31c92f4f553bffd6bf093db02c858c23e111b0b4df9bafa3fdbe00d1",
+    "voicemacro/assets/prompt_fi.wav": "9b56ce49293b179a8f5b52261cc2e7649ac783645434d707c234d71e9dcf8738",
+    "voicemacro/assets/silero_vad.onnx": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+    "voicemacro/engine.py": "fd0653c7be1ce5d3172abedb1a2fc15b9ef378937183ff2634e22e4d3b9d6c5e",
+    "voicemacro/listener.py": "23de3ffabd21132b0f3a16f2bfa9ed4e44461bc9014f62b37c1d77d6885ae6d0",
+    "voicemacro/macro.py": "7e1ddadfec5db7ecef78971682bf193e900031b85a240915abd478043480b94e",
+    "voicemacro/store.py": "b061f9ae8644d0381536d66b73fa93daa3b695d5a37cfa8818ed7337d2e9420d",
+    "voicemacro/ui.py": "45ef91567b59625647c034f7ea14b6b2d5085982524e67f4917add8789430630",
+    "voicemacro/updater.py": "23dfebc33821c1e6d72acd3140895d100dfa8b5bb233ff48510fbd4a400297da",
+    "voicemacro/winio.py": "935cc202c9a98b4438aafb6630dad1b1764762f3f6aed97f2cc80e9b34e7bdeb"
+  }
+}
