@@ -306,6 +306,8 @@ def test_number_fields_have_working_arrows(win):
         QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, down); back = b.value()
         QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, down)
         assert high > 5 and back == 5 and b.value() < 5
+        if b.suffix() == " s":
+            assert round(high - 5, 3) == 0.1 and round(5 - b.value(), 3) == 0.1
         checked += 1
     assert checked == 7
     win.app.setStyleSheet("")

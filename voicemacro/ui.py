@@ -151,11 +151,12 @@ def button(text, slot, name=None, tip=None):
     return b
 
 
-def spin(value, low, high, step=0.5, decimals=1, suffix=" s"):
+def spin(value, low, high, step=0.1, decimals=1, suffix=" s"):
     s = QDoubleSpinBox()
     s.setRange(low, high)
     s.setDecimals(decimals)
     s.setSingleStep(step)
+    s.setAccelerated(True)  # speeds up while an arrow is held down
     s.setSuffix(suffix)
     s.setValue(value)
     return s
