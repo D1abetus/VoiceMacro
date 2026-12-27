@@ -10,10 +10,12 @@ import os
 import re
 import shutil
 import ssl
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 RUNTIME = 1  # the bundled Python and libraries; a new number needs a new full download
 REPO = "D1abetus/VoiceMacro"
 SOURCE = f"https://raw.githubusercontent.com/{REPO}/main/"
@@ -35,8 +37,14 @@ def ssl_context():
 
 
 def _get(name):
-    with urllib.request.urlopen(SOURCE + name, timeout=20, context=ssl_context()) as r:
-        return r.read()
+    for wait in (5, 20, 0):
+        try:
+            with urllib.request.urlopen(SOURCE + name, timeout=20, context=ssl_context()) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not wait:  # GitHub asks to slow down now and then
+                raise
+            time.sleep(wait)
 
 
 def _number(version):

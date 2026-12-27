@@ -285,3 +285,27 @@ def test_version_json_is_current():
     import release
     assert json.loads((root / "version.json").read_text("utf-8")) == release.manifest(), \
         "run python release.py"
+
+
+def test_number_fields_have_working_arrows(win):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QAbstractSpinBox
+    win.app.setStyle("Fusion"); win.app.setStyleSheet(ui._stylesheet())
+    win.show()
+    checked = 0
+    boxes = [(win, win.cooldown)]
+    for step in ({"type": "scroll"}, {"type": "wait"}, {"type": "hold", **{k: F[k] for k in ("vk", "label")}},
+                 {"type": "move"}):
+        d = ui.StepDialog(win, step); d.show()
+        boxes += [(d, b) for b in d.findChildren(QAbstractSpinBox)]
+    win.app.processEvents()
+    for _, b in boxes:
+        b.setValue(5); up, down = QPoint(b.width() - 10, 6), QPoint(b.width() - 10, b.height() - 6)
+        QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, up); high = b.value()
+        QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, down); back = b.value()
+        QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, down)
+        assert high > 5 and back == 5 and b.value() < 5
+        checked += 1
+    assert checked == 7
+    win.app.setStyleSheet("")

@@ -10,7 +10,7 @@ from PySide6.QtCore import QAbstractNativeEventFilter, QEvent, QObject, QPointF,
     QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
-    QAbstractItemView, QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QDialog,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog,
     QDialogButtonBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QHeaderView,
     QInputDialog, QLabel, QLineEdit, QListWidget, QMenu, QMessageBox, QPlainTextEdit,
     QPushButton, QSlider, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
@@ -44,6 +44,16 @@ QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox { background: #2b2f38; border: 1p
     padding: 5px 7px; selection-background-color: #2d6cdf; }
 QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: #4b7fdc; }
 QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color: #5c616b; }
+QSpinBox, QDoubleSpinBox { padding-right: 24px; min-height: 20px; }
+QSpinBox::up-button, QDoubleSpinBox::up-button { subcontrol-origin: border;
+    subcontrol-position: top right; width: 22px; border: none; background: #363b46; }
+QSpinBox::down-button, QDoubleSpinBox::down-button { subcontrol-origin: border;
+    subcontrol-position: bottom right; width: 22px; border: none; background: #363b46; }
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::down-button:hover { background: #4b7fdc; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { image: url(@UP@); width: 10px; height: 6px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url(@ARROW@); width: 10px;
+    height: 6px; }
 QComboBox::drop-down { border: none; width: 22px; }
 QComboBox::down-arrow { image: url(@ARROW@); width: 10px; height: 6px; }
 QComboBox QAbstractItemView, QMenu { background: #2b2f38; border: 1px solid #3a3f4b;
@@ -73,7 +83,7 @@ QToolTip { background: #2b2f38; color: #e6e8ec; border: 1px solid #3a3f4b; }
 
 
 def _stylesheet():
-    """Qt style sheets need images as files, so the two small marks are drawn once."""
+    """Qt style sheets need images as files, so the small marks are drawn once."""
     folder = store.LOCAL / "ui"
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -89,7 +99,8 @@ def _stylesheet():
         pix.save(str(path))
         return path.as_posix()
 
-    return (STYLE.replace("@ARROW@", draw("arrow.png", QSize(10, 6), [(1, 1), (5, 5), (9, 1)]))
+    return (STYLE.replace("@UP@", draw("up.png", QSize(10, 6), [(1, 5), (5, 1), (9, 5)]))
+            .replace("@ARROW@", draw("arrow.png", QSize(10, 6), [(1, 1), (5, 5), (9, 1)]))
             .replace("@CHECK@", draw("check.png", QSize(11, 11), [(2, 6), (4.5, 8.5), (9, 3)])))
 
 
@@ -147,7 +158,6 @@ def spin(value, low, high, step=0.5, decimals=1, suffix=" s"):
     s.setSingleStep(step)
     s.setSuffix(suffix)
     s.setValue(value)
-    s.setButtonSymbols(QAbstractSpinBox.NoButtons)
     return s
 
 
@@ -249,7 +259,6 @@ class StepDialog(QDialog):
         self.x, self.y = QSpinBox(), QSpinBox()
         for f, k in ((self.x, "x"), (self.y, "y")):
             f.setRange(-32768, 32767)
-            f.setButtonSymbols(QAbstractSpinBox.NoButtons)
             f.setValue(s.get(k, 0))
         self.form.addRow("X", self.x)
         self.form.addRow("Y", self.y)
@@ -311,7 +320,6 @@ class StepDialog(QDialog):
         a = QSpinBox()
         a.setRange(-100, 100)
         a.setValue(s.get("amount", 3))
-        a.setButtonSymbols(QAbstractSpinBox.NoButtons)
         self.form.addRow("Notches", a)
         self.form.addRow(label("Plus scrolls up, minus scrolls down.", "dim"))
         self.read = lambda: ({"type": "scroll", "amount": a.value()} if a.value()
@@ -578,7 +586,7 @@ class MainWindow(QWidget):
         self.threshold.setToolTip("Higher needs a more exact match. Lower reacts more easily.")
         self.threshold_text = label("")
         self.cooldown = spin(1, 0, 3600)
-        self.cooldown.setFixedWidth(70)
+        self.cooldown.setFixedWidth(90)
         self.cooldown.valueChanged.connect(self._set_cooldown)
         row = QHBoxLayout()
         row.setSpacing(12)
