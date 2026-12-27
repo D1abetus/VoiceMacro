@@ -13,7 +13,7 @@ import ssl
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 RUNTIME = 1  # the bundled Python and libraries; a new number needs a new full download
 REPO = "D1abetus/VoiceMacro"
 SOURCE = f"https://raw.githubusercontent.com/{REPO}/main/"
