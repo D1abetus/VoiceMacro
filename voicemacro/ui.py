@@ -581,8 +581,8 @@ class MainWindow(QWidget):
         for i in range(3):
             rows.setColumnStretch(i, 1)
         lay.addLayout(rows)
-        lay.addWidget(label("Separate other accepted spellings with a comma, for example: "
-                            "kala, kalaa", "dim", True))
+        lay.addWidget(label("Separate words that run the same macro with a comma, for "
+                            "example: up, jump", "dim", True))
         return frame
 
     def _macro_panel(self):
@@ -753,7 +753,7 @@ class MainWindow(QWidget):
         if name:
             self.store.data["profiles"][name] = (
                 copy.deepcopy(self.store.profile) if copy_current
-                else store.new_profile(self.store.profile["language"]))
+                else store.new_profile())
             self._switch_profile(name)
 
     def _rename_profile(self):

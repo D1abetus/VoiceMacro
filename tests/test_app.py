@@ -159,7 +159,10 @@ def test_steps_edit_and_order(win, monkeypatch):
 def test_profiles(win, monkeypatch):
     monkeypatch.setattr(QMessageBox, "question", lambda *a: QMessageBox.Yes)
     monkeypatch.setattr(win, "_ask", lambda *a: "Game")
+    assert win.language.currentText() == "English"
+    win.store.profile["language"] = "Finnish"
     win._new_profile(); assert win.store.data["profile"] == "Game" and win.words.rowCount() == 0
+    assert win.language.currentText() == win.store.profile["language"] == "English"
     monkeypatch.setattr(win, "_ask", lambda *a: "Work"); win._rename_profile()
     assert set(win.store.data["profiles"]) == {"Default", "Work"} and win.profile.text().strip() == "Work"
     win._delete_profile(); assert win.words.rowCount() == 3

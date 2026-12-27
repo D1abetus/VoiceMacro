@@ -1,5 +1,5 @@
 {
-  "version": "1.1.5",
+  "version": "1.1.6",
   "runtime": 1,
   "files": {
     "LICENSES.txt": "b7ee81422d8006fd93cc012b4cda71fd9797e9ecb7f9fa457816389249552d26",
@@ -13,8 +13,8 @@
     "voicemacro/listener.py": "23de3ffabd21132b0f3a16f2bfa9ed4e44461bc9014f62b37c1d77d6885ae6d0",
     "voicemacro/macro.py": "7e1ddadfec5db7ecef78971682bf193e900031b85a240915abd478043480b94e",
     "voicemacro/store.py": "b061f9ae8644d0381536d66b73fa93daa3b695d5a37cfa8818ed7337d2e9420d",
-    "voicemacro/ui.py": "14ae58ba8af8641fc0cf0b96cdcc6a61f1922c27b2b0b6e9826004d37364db9b",
-    "voicemacro/updater.py": "705e3676d388dc11dadf69016d286d6dbb675461e8a4e0aa0a2c5a48d0aa35e3",
+    "voicemacro/ui.py": "94f33db42bda1b9dd38082b1d61db4c9058fe655c44a8cff134517372569704d",
+    "voicemacro/updater.py": "d88ad03ebfd05a0da9fe0a6f85a3a90ede916dd1c8cee2c0de693a08b0f4eb0f",
     "voicemacro/winio.py": "935cc202c9a98b4438aafb6630dad1b1764762f3f6aed97f2cc80e9b34e7bdeb"
   }
 }
